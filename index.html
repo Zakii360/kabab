@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{display:grid;place-items:center;height:100vh;background:transparent;overflow:hidden}
+
+.kebab{position:relative;width:560px;height:180px;cursor:pointer}
+
+.skewerWrap{
+position:absolute;
+left:40px;
+top:90px;
+transform-origin:left center;
+transition:transform .8s cubic-bezier(.2,.9,.2,1)
+}
+
+.skewer{
+width:480px;
+height:8px;
+background:#9c6a34;
+border-radius:999px;
+}
+
+.meat{
+position:absolute;
+top:-18px;
+width:44px;
+height:44px;
+background:#7a3b22;
+border-radius:10px;
+box-shadow:inset 0 3px rgba(255,255,255,.15),inset 0 -5px rgba(0,0,0,.25);
+transform-origin:center;
+}
+
+</style>
+</head>
+<body>
+
+<div class="kebab">
+  <div class="skewerWrap">
+    <div class="skewer"></div>
+    <div class="meat" style="left:60px"></div>
+    <div class="meat" style="left:120px"></div>
+    <div class="meat" style="left:180px"></div>
+    <div class="meat" style="left:240px"></div>
+    <div class="meat" style="left:300px"></div>
+    <div class="meat" style="left:360px"></div>
+  </div>
+</div>
+
+<script>
+const wrap=document.querySelector(".skewerWrap");
+const meats=[...document.querySelectorAll(".meat")];
+
+const baseLeft=meats.map(m=>parseFloat(m.style.left));
+let busy=false;
+
+const sleep=t=>new Promise(r=>setTimeout(r,t));
+
+async function run(){
+if(busy)return;
+busy=true;
+
+wrap.style.transform="rotate(25deg)";
+await sleep(800);
+
+for(let i=meats.length-1;i>=0;i--){
+const m=meats[i];
+
+m.style.transition="transform .6s cubic-bezier(.2,.9,.2,1)";
+m.style.transform="translateX(180px) translateY(120px) rotate(220deg)";
+await sleep(180);
+}
+
+await sleep(400);
+
+busy=false;
+}
+
+async function reset(){
+wrap.style.transform="rotate(0deg)";
+meats.forEach((m,i)=>{
+m.style.transition="transform .7s cubic-bezier(.2,.9,.2,1)";
+m.style.transform="translateX(0) translateY(0) rotate(0deg)";
+});
+busy=false;
+}
+
+document.querySelector(".kebab").addEventListener("mouseenter",run);
+document.querySelector(".kebab").addEventListener("mouseleave",reset);
+</script>
+
+</body>
+</html>
